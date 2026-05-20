@@ -5,7 +5,9 @@
 enum class Mode{
   View,
   Line,
-  Circle
+  Circle,
+  Rect,
+  Polygon
 };
 
 struct Color{

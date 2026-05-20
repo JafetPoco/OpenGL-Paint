@@ -15,6 +15,17 @@ void DrawCircle(Shape circleShape){
   circle(circleShape.localPoints[0], circleShape.radius);
 }
 
+void DrawRect(Shape rectShape){
+  Point p1 = rectShape.localPoints[0];
+  Point p3 = rectShape.localPoints[1];
+  Point p2(p3.x, p1.y);
+  Point p4(p1.x, p3.y);
+  line(p1, p2);
+  line(p2, p3);
+  line(p3, p4);
+  line(p4, p1);
+}
+
 void saveDrawing(){
   if(appConfig.hasPrevie){
     Shape shape = appConfig.preview;
@@ -60,16 +71,19 @@ void mouseMotion(int x, int y){
   appConfig.mousePos = pos;
 
   if(appConfig.drawing){
+    appConfig.hasPrevie = true;
     if(appConfig.mode == Mode::Line){
-      appConfig.hasPrevie = true;
       appConfig.preview = makeLine(appConfig.startPos, appConfig.mousePos);
     }
 
     if(appConfig.mode == Mode::Circle){
       Point rest = appConfig.startPos - pos;
       int radius = static_cast<int>(length(rest));
-      appConfig.hasPrevie = true;
       appConfig.preview = makeCircle(appConfig.startPos, radius);
+    }
+
+    if(appConfig.mode == Mode::Rect){
+      appConfig.preview = makeRectangle(appConfig.startPos, appConfig.mousePos);
     }
   }
   glutPostRedisplay();
@@ -103,6 +117,9 @@ void keyboardDown(unsigned char key, int, int){
     case '2':
       setMode(Mode::Circle);
       break;
+    case '3':
+      setMode(Mode::Rect);
+      break;
     case 'v':
     case 'V':
       setMode(Mode::View);
@@ -115,20 +132,36 @@ void drawScene(){
   glLoadIdentity();
 
   for(Shape &s : appConfig.shapes){
-    if(s.type == ShapeType::Line){
-      DrawLine(s);
-    } else if (s.type == ShapeType::Circle){
-      DrawCircle(s);
+    switch (s.type) {
+      case ShapeType::Line:
+        DrawLine(s);
+        break;
+      case ShapeType::Circle:
+        DrawCircle(s);
+        break;
+      case ShapeType::Rect:
+        DrawRect(s);
+        break;
+      default:
+        break;
     }
   }
 
   if(appConfig.hasPrevie){
-    if(appConfig.preview.type == ShapeType::Line){
-      DrawLine(appConfig.preview);
-    } else if (appConfig.preview.type == ShapeType::Circle){
-      DrawCircle(appConfig.preview);
+    Shape shape = appConfig.preview;
+    switch (shape.type) {
+      case ShapeType::Line:
+        DrawLine(shape);
+        break;
+      case ShapeType::Circle:
+        DrawCircle(shape);
+        break;
+      case ShapeType::Rect:
+        DrawRect(shape);
+        break;
+      default:
+        break;
     }
-
   }
 
 
