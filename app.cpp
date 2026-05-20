@@ -5,6 +5,7 @@
 #include <GL/freeglut.h>
 #include <GL/freeglut_std.h>
 #include <GL/gl.h>
+#include <cmath>
 #include <cstdlib>
 
 void DrawLine(Shape lineShape){
@@ -24,6 +25,14 @@ void DrawRect(Shape rectShape){
   line(p2, p3);
   line(p3, p4);
   line(p4, p1);
+}
+
+void DrawPoly(Shape polyShape){
+  int i;
+  for(i=0; i<polyShape.numEdges-1; i++){
+    line(polyShape.localPoints[i], polyShape.localPoints[i+1]);
+  }
+  line(polyShape.localPoints[i], polyShape.localPoints[0]);
 }
 
 void saveDrawing(){
@@ -85,6 +94,12 @@ void mouseMotion(int x, int y){
     if(appConfig.mode == Mode::Rect){
       appConfig.preview = makeRectangle(appConfig.startPos, appConfig.mousePos);
     }
+
+    if(appConfig.mode == Mode::Polygon){
+      Point rest = appConfig.startPos - pos;
+      int radius = static_cast<int>(length(rest));
+      appConfig.preview = makePoligon(appConfig.startPos, radius, 5);
+    }
   }
   glutPostRedisplay();
   return;
@@ -120,6 +135,9 @@ void keyboardDown(unsigned char key, int, int){
     case '3':
       setMode(Mode::Rect);
       break;
+    case '4':
+      setMode(Mode::Polygon);
+      break;
     case 'v':
     case 'V':
       setMode(Mode::View);
@@ -142,6 +160,8 @@ void drawScene(){
       case ShapeType::Rect:
         DrawRect(s);
         break;
+      case ShapeType::Polygon:
+        DrawPoly(s);
       default:
         break;
     }
@@ -159,6 +179,8 @@ void drawScene(){
       case ShapeType::Rect:
         DrawRect(shape);
         break;
+      case ShapeType::Polygon:
+        DrawPoly(shape);
       default:
         break;
     }
