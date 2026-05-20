@@ -6,7 +6,7 @@ BUILD_DIR = build
 SOURCES = $(wildcard *.cpp)
 OBJECTS = $(SOURCES:%.cpp=$(BUILD_DIR)/%.o)
 DEPENDS = $(OBJECTS:.o=.d)
-TARGET = paint_app
+TARGET = paint
 
 # Regla principal
 all: $(TARGET)
