@@ -47,3 +47,31 @@ void line(Point &start, Point &end){
   glVertex2i(x1, y1);
   glEnd();
 }
+
+void circle(Point& center, int radius){
+  int x, y;
+
+  x = 0;
+  y = radius;
+  float d = 1.0f - radius;
+
+  glBegin(GL_POINTS);
+  while(x <= y){
+    glVertex2i(center.x + x, center.y + y);
+    glVertex2i(center.x - x, center.y + y);
+    glVertex2i(center.x + x, center.y - y);
+    glVertex2i(center.x - x, center.y - y);
+    glVertex2i(center.x + y, center.y + x);
+    glVertex2i(center.x - y, center.y + x);
+    glVertex2i(center.x + y, center.y - x);
+    glVertex2i(center.x - y, center.y - x);
+    if(d <= 0){
+      d += 2 * x + 3;
+    } else {
+      d += 2*(x - y) + 5;
+      y--;
+    }
+    x++;
+  }
+  glEnd();
+}

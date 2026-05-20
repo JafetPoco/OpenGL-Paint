@@ -19,6 +19,9 @@ struct Shape{
 };
 
 Shape makeLine(Point &start, Point &end);
+Shape makeCircle(Point &center, int radius);
+Shape makeRectangle(Point &maxCorner, Point &minCorner);
+Shape makePoligon(Point &center, int radius);
 
 #endif
 

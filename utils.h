@@ -1,9 +1,11 @@
 #ifndef UTILS_H
 #define UTILS_H
 
+#include <deque>
 enum class Mode{
   View,
-  Line
+  Line,
+  Circle
 };
 
 struct Color{
@@ -22,5 +24,10 @@ struct Point{
 
   Point(int x, int y) : x(x), y(y) {}
 };
+
+Point operator+(const Point &p1, const Point &p2);
+Point operator-(const Point &p1, const Point &p2);
+float dot(const Point &p1, const Point &p2);
+float length(Point &p);
 
 #endif

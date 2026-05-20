@@ -1,6 +1,7 @@
 #include "app.h"
 #include "shapes.h"
 #include "algorithm.h"
+#include "utils.h"
 #include <GL/freeglut.h>
 #include <GL/freeglut_std.h>
 #include <GL/gl.h>
@@ -8,6 +9,10 @@
 
 void DrawLine(Shape lineShape){
   line(lineShape.localPoints[0], lineShape.localPoints[1]);
+}
+
+void DrawCircle(Shape circleShape){
+  circle(circleShape.localPoints[0], circleShape.radius);
 }
 
 void saveDrawing(){
@@ -31,13 +36,12 @@ void mouseButton(int button, int state, int x, int y){
     appConfig.startPos = pos;
     appConfig.mouseDown = true;
 
-    if(appConfig.mode == Mode::Line){
+    if(appConfig.mode != Mode::View){
       appConfig.drawing = true;
       appConfig.hasPrevie = false;
     }
 
   } else if (state == GLUT_UP){
-
     appConfig.mouseDown = false;
     saveDrawing();
     appConfig.drawing = false;
@@ -55,11 +59,19 @@ void mouseMotion(int x, int y){
   Point pos(x, y);
   appConfig.mousePos = pos;
 
-  if(appConfig.mode == Mode::Line){
-    appConfig.hasPrevie = true;
-    appConfig.preview = makeLine(appConfig.startPos, appConfig.mousePos);
+  if(appConfig.drawing){
+    if(appConfig.mode == Mode::Line){
+      appConfig.hasPrevie = true;
+      appConfig.preview = makeLine(appConfig.startPos, appConfig.mousePos);
+    }
+
+    if(appConfig.mode == Mode::Circle){
+      Point rest = appConfig.startPos - pos;
+      int radius = static_cast<int>(length(rest));
+      appConfig.hasPrevie = true;
+      appConfig.preview = makeCircle(appConfig.startPos, radius);
+    }
   }
-  
   glutPostRedisplay();
   return;
 }
@@ -88,6 +100,9 @@ void keyboardDown(unsigned char key, int, int){
     case '1':
       setMode(Mode::Line);
       break;
+    case '2':
+      setMode(Mode::Circle);
+      break;
     case 'v':
     case 'V':
       setMode(Mode::View);
@@ -100,11 +115,20 @@ void drawScene(){
   glLoadIdentity();
 
   for(Shape &s : appConfig.shapes){
-    DrawLine(s);
+    if(s.type == ShapeType::Line){
+      DrawLine(s);
+    } else if (s.type == ShapeType::Circle){
+      DrawCircle(s);
+    }
   }
 
   if(appConfig.hasPrevie){
-    DrawLine(appConfig.preview);
+    if(appConfig.preview.type == ShapeType::Line){
+      DrawLine(appConfig.preview);
+    } else if (appConfig.preview.type == ShapeType::Circle){
+      DrawCircle(appConfig.preview);
+    }
+
   }
 
 

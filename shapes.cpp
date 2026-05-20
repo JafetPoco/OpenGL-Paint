@@ -9,3 +9,12 @@ Shape makeLine(Point &start, Point &end){
 
   return s;
 }
+
+Shape makeCircle(Point &center, int radius){
+  Shape s;
+  s.type = ShapeType::Circle;
+  s.localPoints = {center};
+  s.radius = radius;
+
+  return s;
+}
