@@ -1,64 +1,26 @@
 #include "app.h"
 #include "shapes.h"
+#include "algorithm.h"
 #include <GL/freeglut.h>
 #include <GL/freeglut_std.h>
 #include <GL/gl.h>
-#include <iostream>
+#include <cstdlib>
 
-void DrawLine(Point start, Point end){
-  //Shape s = makeLine(start, end);
-  
-  glColor3f(0.0f, 1.0f, 0.0f);
+void DrawLine(Shape lineShape){
+  line(lineShape.localPoints[0], lineShape.localPoints[1]);
+}
 
-  int x0 = start.x, y0 = start.y;
-  int x1 = end.x, y1 = end.y;
-
-  int dx = x1 - x0;
-  int dy = y1 - y0;
-
-  int stepX = (dx >= 0) ? 1 : -1;
-  int stepY = (dy >= 0) ? 1 : -1;
-
-  dx = abs(dx);
-  dy = abs(dy);
-
-  glBegin(GL_POINTS);
-
-  if (dx >= dy) {  // Pendiente <= 1
-    int p = 2 * dy - dx;
-    int y = y0;
-
-    for (int x = x0; x != x1; x += stepX) {
-      glVertex2i(x, y);
-      if (p <= 0) {
-        p += 2 * dy;
-      } else {
-        p += 2 * (dy - dx);
-        y += stepY;
-      }
-    }
-  } else {  // Pendiente > 1
-    int p = 2 * dx - dy;
-    int x = x0;
-
-    for (int y = y0; y != y1; y += stepY) {
-      glVertex2i(x, y);
-      if (p <= 0) {
-        p += 2 * dx;
-      } else {
-        p += 2 * (dx - dy);
-        x += stepX;
-      }
-    }
+void saveDrawing(){
+  if(appConfig.hasPrevie){
+    Shape shape = appConfig.preview;
+    appConfig.shapes.push_back(shape);
+    appConfig.hasPrevie = false;
   }
 
-  glVertex2i(x1, y1);
-  glEnd();
 }
 
 void mouseButton(int button, int state, int x, int y){
   if (button != GLUT_LEFT_BUTTON){
-    std::cerr<<"Boton mouse incorrecto\n";
     return;
   }
   
@@ -68,9 +30,16 @@ void mouseButton(int button, int state, int x, int y){
   if(state == GLUT_DOWN){
     appConfig.startPos = pos;
     appConfig.mouseDown = true;
-    appConfig.drawing = true;
+
+    if(appConfig.mode == Mode::Line){
+      appConfig.drawing = true;
+      appConfig.hasPrevie = false;
+    }
+
   } else if (state == GLUT_UP){
+
     appConfig.mouseDown = false;
+    saveDrawing();
     appConfig.drawing = false;
   }
 
@@ -85,8 +54,12 @@ void mouseMotion(int x, int y){
 
   Point pos(x, y);
   appConfig.mousePos = pos;
+
+  if(appConfig.mode == Mode::Line){
+    appConfig.hasPrevie = true;
+    appConfig.preview = makeLine(appConfig.startPos, appConfig.mousePos);
+  }
   
-  std::cout<<"d: "<<appConfig.startPos.x<<", "<<appConfig.startPos.y<<"  f: "<<pos.x<<", "<<pos.y<<"\n";
   glutPostRedisplay();
   return;
 }
@@ -103,19 +76,37 @@ void reshape(int w, int h) {
   glLoadIdentity();
 }
 
+void setMode(Mode mode){
+  appConfig.mode = mode;
+  appConfig.drawing = false;
+}
+
+void keyboardDown(unsigned char key, int, int){
+  switch (key) {
+    case 27:
+      std::exit(0);
+    case '1':
+      setMode(Mode::Line);
+      break;
+    case 'v':
+    case 'V':
+      setMode(Mode::View);
+      break;
+  }
+}
+
 void drawScene(){
   glClear(GL_COLOR_BUFFER_BIT);
   glLoadIdentity();
 
-  if(appConfig.mouseDown){
-    DrawLine(appConfig.startPos, appConfig.mousePos);
+  for(Shape &s : appConfig.shapes){
+    DrawLine(s);
   }
-  
-  // DrawLine({0, 0}, {600, 600});
-  // glBegin(GL_LINE_LOOP);
-  // glVertex2i(100, 100);
-  // glVertex2i(100, 400);
-  // glEnd();
+
+  if(appConfig.hasPrevie){
+    DrawLine(appConfig.preview);
+  }
+
 
   glutSwapBuffers();
 }
@@ -130,7 +121,7 @@ void initGlut(int argc, char** argv){
   glutMouseFunc(mouseButton);
   glutMotionFunc(mouseMotion);
   // glutPassiveMotionFunc(passiveMotion);
-  // glutKeyboardFunc(keyboardDown);
+  glutKeyboardFunc(keyboardDown);
   // glutKeyboardUpFunc(keyboardUp);
 
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);

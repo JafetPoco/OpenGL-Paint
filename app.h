@@ -1,9 +1,11 @@
 #pragma once
 
+#include "shapes.h"
 #include "utils.h"
+#include <vector>
 
 struct App{
-  Mode mode = 
+  Mode mode = Mode::View;
 
   int width = 1200;
   int height = 1200;
@@ -14,6 +16,9 @@ struct App{
   bool drawing = false;
   bool mouseDown = false;
 
+  bool hasPrevie = false;
+  Shape preview;
+  std::vector<Shape> shapes;
 };
 
 static App appConfig;
