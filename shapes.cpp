@@ -29,11 +29,13 @@ Shape makeRectangle(Point &minCorner, Point &maxCorner){
   return s;
 }
 
-std::vector<Point> polyGetPoint(Point &center, int r, int numEdges){
+std::vector<Point> polyGetPoint(Point &center, Point &startPoint, int r, int numEdges){
   std::vector<Point> v;
+  v.push_back(startPoint);
+  float startAngle = atan2(startPoint.y - center.y, startPoint.x - center.x);
   float angle = 2.0f * M_PI / numEdges;
-  for(int i=0; i<numEdges; i++){
-    float theta = angle * i;
+  for(int i=1; i<numEdges; i++){
+    float theta = startAngle + (angle * i);
     int x = static_cast<int>(center.x + (r * cosf(theta)));
     int y = static_cast<int>(center.y + (r * sinf(theta)));
     v.push_back({x, y});
@@ -42,10 +44,10 @@ std::vector<Point> polyGetPoint(Point &center, int r, int numEdges){
   return v;
 }
 
-Shape makePoligon(Point &center, int radius, int numEdges){
+Shape makePoligon(Point &center, Point &startPoint, int radius, int numEdges){
   Shape s;
   s.type = ShapeType::Polygon;
-  s.localPoints = polyGetPoint(center, radius, numEdges);
+  s.localPoints = polyGetPoint(center, startPoint, radius, numEdges);
   s.radius = radius;
   s.numEdges = numEdges;
 

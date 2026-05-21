@@ -98,7 +98,7 @@ void mouseMotion(int x, int y){
     if(appConfig.mode == Mode::Polygon){
       Point rest = appConfig.startPos - pos;
       int radius = static_cast<int>(length(rest));
-      appConfig.preview = makePoligon(appConfig.startPos, radius, 5);
+      appConfig.preview = makePoligon(appConfig.startPos, appConfig.mousePos, radius, 5);
     }
   }
   glutPostRedisplay();
