@@ -34,8 +34,9 @@ std::vector<Point> polyGetPoint(Point &center, Point &startPoint, int r, int num
   v.push_back(startPoint);
   float startAngle = atan2(startPoint.y - center.y, startPoint.x - center.x);
   float angle = 2.0f * M_PI / numEdges;
+  float theta = startAngle;
   for(int i=1; i<numEdges; i++){
-    float theta = startAngle + (angle * i);
+    theta += angle;
     int x = static_cast<int>(center.x + (r * cosf(theta)));
     int y = static_cast<int>(center.y + (r * sinf(theta)));
     v.push_back({x, y});

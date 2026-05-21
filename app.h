@@ -19,6 +19,9 @@ struct App{
   bool hasPrevie = false;
   Shape preview;
   std::vector<Shape> shapes;
+
+  bool mouseWheel = false;
+  int mouseWheelValue = 0;
 };
 
 static App appConfig;

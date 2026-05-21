@@ -3,9 +3,9 @@
 #include "algorithm.h"
 #include "utils.h"
 #include <GL/freeglut.h>
+#include <GL/freeglut_ext.h>
 #include <GL/freeglut_std.h>
 #include <GL/gl.h>
-#include <cmath>
 #include <cstdlib>
 
 void DrawLine(Shape lineShape){
@@ -61,10 +61,16 @@ void mouseButton(int button, int state, int x, int y){
       appConfig.hasPrevie = false;
     }
 
+    if(appConfig.mode == Mode::Polygon){
+      appConfig.mouseWheel = true;
+      appConfig.mouseWheelValue = 3;
+    }
+
   } else if (state == GLUT_UP){
     appConfig.mouseDown = false;
     saveDrawing();
     appConfig.drawing = false;
+    appConfig.mouseWheel = false;
   }
 
   glutPostRedisplay();
@@ -98,7 +104,7 @@ void mouseMotion(int x, int y){
     if(appConfig.mode == Mode::Polygon){
       Point rest = appConfig.startPos - pos;
       int radius = static_cast<int>(length(rest));
-      appConfig.preview = makePoligon(appConfig.startPos, appConfig.mousePos, radius, 5);
+      appConfig.preview = makePoligon(appConfig.startPos, appConfig.mousePos, radius, appConfig.mouseWheelValue);
     }
   }
   glutPostRedisplay();
@@ -190,6 +196,21 @@ void drawScene(){
   glutSwapBuffers();
 }
 
+void mouseWheel(int wheel, int direction, int x, int y){
+  if(appConfig.mode != Mode::Polygon){
+    return;
+  }
+  
+  if(appConfig.mouseWheel){
+    appConfig.mouseWheelValue += direction;
+    if(appConfig.mouseWheelValue < 3){
+      appConfig.mouseWheelValue = 3;
+    }
+
+  }
+
+}
+
 void initGlut(int argc, char** argv){
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
@@ -199,6 +220,7 @@ void initGlut(int argc, char** argv){
   glutReshapeFunc(reshape);
   glutMouseFunc(mouseButton);
   glutMotionFunc(mouseMotion);
+  glutMouseWheelFunc(mouseWheel);
   // glutPassiveMotionFunc(passiveMotion);
   glutKeyboardFunc(keyboardDown);
   // glutKeyboardUpFunc(keyboardUp);
