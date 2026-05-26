@@ -2,12 +2,18 @@
 #define UTILS_H
 
 #include <deque>
+enum class SubMode{
+  None,
+  Color,
+};
+
 enum class Mode{
   View,
   Line,
   Circle,
   Rect,
-  Polygon
+  Polygon,
+  Select
 };
 
 struct Color{

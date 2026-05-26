@@ -144,6 +144,8 @@ void keyboardDown(unsigned char key, int, int){
     case '4':
       setMode(Mode::Polygon);
       break;
+    case '5':
+      setMode(Mode::Select);
     case 'v':
     case 'V':
       setMode(Mode::View);

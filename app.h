@@ -6,6 +6,7 @@
 
 struct App{
   Mode mode = Mode::View;
+  SubMode subMode = SubMode::None;
 
   int width = 1200;
   int height = 1200;
