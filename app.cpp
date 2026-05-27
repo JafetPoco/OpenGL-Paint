@@ -8,6 +8,7 @@
 #include <GL/gl.h>
 #include <cstddef>
 #include <cstdlib>
+#include <iostream>
 
 
 int pickShape(Point &p);
@@ -158,6 +159,7 @@ void drawScene(){
   for(Shape &s : appConfig.shapes){
     glColor3f(s.color.r, s.color.g, s.color.b);
     drawShapeOutline(s);
+    drawFillShape(s);
   }
 
   if(appConfig.hasPrevie){
@@ -195,15 +197,17 @@ void drawScene(){
 
 void incrementRGB(int direction){
   Shape *selectShape = &appConfig.shapes[appConfig.selectedIndex];
+  float increment = (direction > 0) ? 0.05f : -0.05f;
+  std::cout<<"origin: "<<direction<<"\ncalculate: "<<increment<<"\n";
   switch (appConfig.subMode) {
     case SubMode::ColorR:
-      selectShape->color.r += direction;
+      selectShape->color.r += increment;
       break;
     case SubMode::ColorG:
-      selectShape->color.g += direction;
+      selectShape->color.g += increment;
       break;
     case SubMode::ColorB:
-      selectShape->color.b += direction;
+      selectShape->color.b += increment;
       break;
     default:
       return;

@@ -9,6 +9,7 @@ void DrawRect(Shape rectShape);
 void DrawPoly(Shape polyShape);
 void drawShapeOutline(const Shape &s);
 void drawHighlight(const Shape &s, const Color &c);
+void drawFillShape(const Shape &s);
 
 #endif
 

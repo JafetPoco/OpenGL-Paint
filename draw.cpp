@@ -1,4 +1,6 @@
 #include <GL/freeglut.h>
+#include <GL/gl.h>
+#include <algorithm>
 #include "draw.h"
 #include "algorithm.h"
 
@@ -50,4 +52,42 @@ void drawShapeOutline(const Shape &s){
 void drawHighlight(const Shape &s, const Color &c){
   glColor3f(c.r, c.g, c.b);
   drawShapeOutline(s);
+}
+
+void drawFillShape(const Shape &s){
+  std::vector<Point> points = s.localPoints;
+  glColor3f(s.color.r, s.color.g, s.color.b);
+
+
+  int minY = points[0].y, maxY = points[0].y;
+  for (const auto& p : points) {
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+
+  for (int y = minY; y <= maxY; y++) {
+    std::vector<int> intersections;
+
+    for (size_t i = 0; i < points.size(); i++) {
+      const Point& v1 = points[i];
+      const Point& v2 = points[(i + 1) % points.size()];
+
+      // Ignorar bordes horizontales
+      if (v1.y == v2.y) continue;
+
+      // Verificar cruce
+      if ((v1.y > y) != (v2.y > y)) {
+        int x = v1.x + (y - v1.y) * (v2.x - v1.x) / (v2.y - v1.y);
+        intersections.push_back(x);
+      }
+    }
+
+    std::sort(intersections.begin(), intersections.end());
+
+    for (size_t i = 0; i < intersections.size(); i += 2) {
+      if (i + 1 < intersections.size()) {
+        line({intersections[i], y}, {intersections[i+1], y});
+      }
+    }
+  }
 }

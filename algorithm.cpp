@@ -1,7 +1,7 @@
 #include <GL/freeglut.h>
 #include "algorithm.h"
 
-void line(Point &start, Point &end){
+void line(const Point &start, const Point &end){
   int x0 = start.x, y0 = start.y;
   int x1 = end.x, y1 = end.y;
 

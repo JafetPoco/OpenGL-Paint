@@ -3,7 +3,7 @@
 
 #include "math.h"
 
-void line(Point &start, Point &end);
+void line(const Point &start, const Point &end);
 void circle(Point& center, int radius);
 
 #endif
