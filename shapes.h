@@ -1,6 +1,7 @@
 #ifndef SHAPES_H
 #define SHAPES_H
 
+#include "math.h"
 #include "utils.h"
 #include <vector>
 

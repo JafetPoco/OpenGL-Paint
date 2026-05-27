@@ -28,19 +28,4 @@ struct Color{
   static Color White() {return Color(1.0f, 1.0f, 1.0f);}
 };
 
-struct Point{
-  int x, y;
-
-  Point(int x, int y) : x(x), y(y) {}
-};
-
-Point operator+(const Point &p1, const Point &p2);
-Point operator-(const Point &p1, const Point &p2);
-Point operator*(const Point &p1, int s);
-Point operator*(const Point &p1, float s);
-float dot(const Point &p1, const Point &p2);
-float length(const Point &p);
-
-float distanceToSegment(const Point &p, const Point &a, const Point &b);
-
 #endif

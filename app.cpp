@@ -1,6 +1,6 @@
 #include "app.h"
 #include "shapes.h"
-#include "algorithm.h"
+#include "draw.h"
 #include "utils.h"
 #include <GL/freeglut.h>
 #include <GL/freeglut_ext.h>
@@ -9,32 +9,8 @@
 #include <cstddef>
 #include <cstdlib>
 
-void DrawLine(Shape lineShape){
-  line(lineShape.localPoints[0], lineShape.localPoints[1]);
-}
 
-void DrawCircle(Shape circleShape){
-  circle(circleShape.localPoints[0], circleShape.radius);
-}
-
-void DrawRect(Shape rectShape){
-  Point p1 = rectShape.localPoints[0];
-  Point p3 = rectShape.localPoints[1];
-  Point p2(p3.x, p1.y);
-  Point p4(p1.x, p3.y);
-  line(p1, p2);
-  line(p2, p3);
-  line(p3, p4);
-  line(p4, p1);
-}
-
-void DrawPoly(Shape polyShape){
-  int i;
-  for(i=0; i<polyShape.numEdges-1; i++){
-    line(polyShape.localPoints[i], polyShape.localPoints[i+1]);
-  }
-  line(polyShape.localPoints[i], polyShape.localPoints[0]);
-}
+int pickShape(Point &p);
 
 void saveDrawing(){
   if(appConfig.hasPrevie){
@@ -56,6 +32,10 @@ void mouseButton(int button, int state, int x, int y){
   if(state == GLUT_DOWN){
     appConfig.startPos = pos;
     appConfig.mouseDown = true;
+
+    if(appConfig.mode == Mode::Select){
+      appConfig.selectedIndex = pickShape(appConfig.mousePos);
+    }
 
     if(appConfig.mode != Mode::View && appConfig.mode != Mode::Select){
       appConfig.drawing = true;
@@ -155,29 +135,6 @@ void keyboardDown(unsigned char key, int, int){
   }
 }
 
-void drawShapeOutline(const Shape &s){
-  switch (s.type) {
-    case ShapeType::Line:
-      DrawLine(s);
-      break;
-    case ShapeType::Circle:
-      DrawCircle(s);
-      break;
-    case ShapeType::Rect:
-      DrawRect(s);
-      break;
-    case ShapeType::Polygon:
-      DrawPoly(s);
-    default:
-      break;
-  }
-}
-
-void drawHighlight(const Shape &s, const Color &c){
-  glColor3f(c.r, c.g, c.b);
-  drawShapeOutline(s);
-}
-
 void drawScene(){
   glClear(GL_COLOR_BUFFER_BIT);
   glLoadIdentity();
@@ -242,7 +199,6 @@ int pickShape(Point &p){
     }
   }
   return -1;
-  
 }
 
 void updateHover(Point &p){
