@@ -25,5 +25,7 @@ Shape makeCircle(Point &center, int radius);
 Shape makeRectangle(Point &minCorner, Point &maxCorner);
 Shape makePoligon(Point &center, Point&startPoint, int radius, int numEdges);
 
+bool hitShape(Shape &s, Point &p, float epsilon);
+
 #endif
 

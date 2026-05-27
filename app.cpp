@@ -6,6 +6,7 @@
 #include <GL/freeglut_ext.h>
 #include <GL/freeglut_std.h>
 #include <GL/gl.h>
+#include <cstddef>
 #include <cstdlib>
 
 void DrawLine(Shape lineShape){
@@ -56,7 +57,7 @@ void mouseButton(int button, int state, int x, int y){
     appConfig.startPos = pos;
     appConfig.mouseDown = true;
 
-    if(appConfig.mode != Mode::View){
+    if(appConfig.mode != Mode::View && appConfig.mode != Mode::Select){
       appConfig.drawing = true;
       appConfig.hasPrevie = false;
     }
@@ -146,6 +147,7 @@ void keyboardDown(unsigned char key, int, int){
       break;
     case '5':
       setMode(Mode::Select);
+      break;
     case 'v':
     case 'V':
       setMode(Mode::View);
@@ -153,26 +155,36 @@ void keyboardDown(unsigned char key, int, int){
   }
 }
 
+void drawShapeOutline(const Shape &s){
+  switch (s.type) {
+    case ShapeType::Line:
+      DrawLine(s);
+      break;
+    case ShapeType::Circle:
+      DrawCircle(s);
+      break;
+    case ShapeType::Rect:
+      DrawRect(s);
+      break;
+    case ShapeType::Polygon:
+      DrawPoly(s);
+    default:
+      break;
+  }
+}
+
+void drawHighlight(const Shape &s, const Color &c){
+  glColor3f(c.r, c.g, c.b);
+  drawShapeOutline(s);
+}
+
 void drawScene(){
   glClear(GL_COLOR_BUFFER_BIT);
   glLoadIdentity();
 
   for(Shape &s : appConfig.shapes){
-    switch (s.type) {
-      case ShapeType::Line:
-        DrawLine(s);
-        break;
-      case ShapeType::Circle:
-        DrawCircle(s);
-        break;
-      case ShapeType::Rect:
-        DrawRect(s);
-        break;
-      case ShapeType::Polygon:
-        DrawPoly(s);
-      default:
-        break;
-    }
+    glColor3f(s.color.r, s.color.g, s.color.b);
+    drawShapeOutline(s);
   }
 
   if(appConfig.hasPrevie){
@@ -189,11 +201,21 @@ void drawScene(){
         break;
       case ShapeType::Polygon:
         DrawPoly(shape);
+        break;
       default:
         break;
     }
   }
 
+  if (appConfig.hoverIndex >= 0 && appConfig.hoverIndex != appConfig.selectedIndex) {
+    Color blue(0.0f, 0.5, 1.0f);
+    drawHighlight(appConfig.shapes[appConfig.hoverIndex], blue);
+  }
+
+  if (appConfig.selectedIndex >= 0) {
+    Color red(1.0f, 0.2f, 0.2f);
+    drawHighlight(appConfig.shapes[appConfig.selectedIndex], red);
+  }
 
   glutSwapBuffers();
 }
@@ -213,6 +235,32 @@ void mouseWheel(int wheel, int direction, int x, int y){
 
 }
 
+int pickShape(Point &p){
+  for(int i = appConfig.shapes.size()-1; i>=0; i--){
+    if(hitShape(appConfig.shapes[static_cast<size_t>(i)], p, 6.0f)){
+      return i;
+    }
+  }
+  return -1;
+  
+}
+
+void updateHover(Point &p){
+  if(appConfig.mode != Mode::Select){
+    appConfig.hoverIndex = -1;
+    return;
+  }
+
+  appConfig.hoverIndex = pickShape(p);
+}
+
+void passiveMotion(int x, int y){
+  const Point pos(x, y);
+  appConfig.mousePos = pos;
+  updateHover(appConfig.mousePos);
+  glutPostRedisplay();
+}
+
 void initGlut(int argc, char** argv){
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
@@ -223,7 +271,7 @@ void initGlut(int argc, char** argv){
   glutMouseFunc(mouseButton);
   glutMotionFunc(mouseMotion);
   glutMouseWheelFunc(mouseWheel);
-  // glutPassiveMotionFunc(passiveMotion);
+  glutPassiveMotionFunc(passiveMotion);
   glutKeyboardFunc(keyboardDown);
   // glutKeyboardUpFunc(keyboardUp);
 

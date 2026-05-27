@@ -1,5 +1,5 @@
 CXX = g++
-CXXFLAGS = -Wall -std=c++11 -MMD -MP
+CXXFLAGS = -Wall -std=c++17 -MMD -MP
 LDFLAGS = -lGL -lGLU -lglut
 
 BUILD_DIR = build

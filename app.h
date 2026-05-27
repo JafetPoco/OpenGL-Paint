@@ -8,6 +8,9 @@ struct App{
   Mode mode = Mode::View;
   SubMode subMode = SubMode::None;
 
+  int hoverIndex = -1;
+  int selectedIndex = -1;
+
   int width = 1200;
   int height = 1200;
 
