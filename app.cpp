@@ -109,6 +109,10 @@ void setMode(Mode mode){
   appConfig.drawing = false;
 }
 
+void setSubmode(SubMode submode){
+  appConfig.subMode = submode;
+}
+
 void keyboardDown(unsigned char key, int, int){
   switch (key) {
     case 27:
@@ -127,6 +131,18 @@ void keyboardDown(unsigned char key, int, int){
       break;
     case '5':
       setMode(Mode::Select);
+      break;
+    case 'r':
+    case 'R':
+      setSubmode(SubMode::ColorR);
+      break;
+    case 'g':
+    case 'G':
+      setSubmode(SubMode::ColorG);
+      break;
+    case 'b':
+    case 'B':
+      setSubmode(SubMode::ColorB);
       break;
     case 'v':
     case 'V':
@@ -177,12 +193,31 @@ void drawScene(){
   glutSwapBuffers();
 }
 
-void mouseWheel(int wheel, int direction, int x, int y){
-  if(appConfig.mode != Mode::Polygon){
-    return;
+void incrementRGB(int direction){
+  Shape *selectShape = &appConfig.shapes[appConfig.selectedIndex];
+  switch (appConfig.subMode) {
+    case SubMode::ColorR:
+      selectShape->color.r += direction;
+      break;
+    case SubMode::ColorG:
+      selectShape->color.g += direction;
+      break;
+    case SubMode::ColorB:
+      selectShape->color.b += direction;
+      break;
+    default:
+      return;
   }
-  
-  if(appConfig.mouseWheel){
+}
+
+void mouseWheel(int wheel, int direction, int x, int y){
+  if(appConfig.mode == Mode::Select){
+    if(appConfig.subMode == SubMode::None){
+      return;
+    }
+
+    incrementRGB(direction);
+  } else if (appConfig.mode == Mode::Polygon){
     appConfig.mouseWheelValue += direction;
     if(appConfig.mouseWheelValue < 3){
       appConfig.mouseWheelValue = 3;

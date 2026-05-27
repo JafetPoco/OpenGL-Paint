@@ -4,7 +4,9 @@
 #include <deque>
 enum class SubMode{
   None,
-  Color,
+  ColorR,
+  ColorG,
+  ColorB
 };
 
 enum class Mode{
