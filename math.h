@@ -23,8 +23,12 @@ Point operator*(const Point &p1, int s);
 Point operator*(const Point &p1, float s);
 float dot(const Point &p1, const Point &p2);
 float length(const Point &p);
-
 float distanceToSegment(const Point &p, const Point &a, const Point &b);
+
+Mat3 identity();
+Mat3 translate(const Point &p);
+Mat3 rorate(float angle);
+Mat3 scale(float s);
 
 
 #endif

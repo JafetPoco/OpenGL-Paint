@@ -44,3 +44,38 @@ float distanceToSegment(const Point &p, const Point &a, const Point &b){
   return length(p - proj);
 
 }
+
+
+
+Mat3 identity(){
+  Mat3 m{};
+  m.m[0][0] = 1.0f;
+  m.m[1][1] = 1.0f;
+  m.m[2][2] = 1.0f;
+  return m;
+}
+
+Mat3 translate(const Point &p){
+  Mat3 m = identity();
+  m.m[0][2] = p.x;
+  m.m[1][2] = p.y;
+  return m;
+}
+
+Mat3 rorate(float angle){
+  Mat3 m = identity();
+  const float c = std::cos(angle);
+  const float s = std::sin(angle);
+  m.m[0][0] = c;
+  m.m[0][1] = -s;
+  m.m[1][0] = s;
+  m.m[1][1] = c;
+  return m;
+}
+
+Mat3 scale(float s){
+  Mat3 m = identity();
+  m.m[0][0] = s;
+  m.m[1][1] = s;
+  return m;
+}
