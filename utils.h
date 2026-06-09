@@ -6,7 +6,8 @@ enum class SubMode{
   None,
   ColorR,
   ColorG,
-  ColorB
+  ColorB,
+  Traslate
 };
 
 enum class Mode{

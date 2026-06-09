@@ -105,6 +105,14 @@ bool hitShape(Shape &s, Point &p, float epsilon){
 }
 
 
+void updatePoints(Shape &s){
+  Mat3 m = s.transform.transformMatrix();
+  for(Point &p : s.localPoints){
+    p = apply(m, p);
+  }
 
-
+  s.transform.rotation = 0.0f;
+  s.transform.position = {0, 0};
+  s.transform.scaleV = 0.0f;
+}
 

@@ -14,7 +14,10 @@ struct Mat3{
 struct Transform{
   Point position;
   float rotation;
-  float scale;
+  float scaleV;
+
+  Transform() : position(0, 0), rotation(0.0f), scaleV(1.0f) {} 
+  Mat3 transformMatrix();
 };
 
 Point operator+(const Point &p1, const Point &p2);
@@ -30,5 +33,7 @@ Mat3 translate(const Point &p);
 Mat3 rorate(float angle);
 Mat3 scale(float s);
 
+Mat3 operator*(const Mat3 &m1, const Mat3 &m2);
+Point apply(const Mat3& m, const Point& p);
 
 #endif

@@ -37,6 +37,9 @@ void mouseButton(int button, int state, int x, int y){
 
     if(appConfig.mode == Mode::Select){
       appConfig.selectedIndex = pickShape(appConfig.mousePos);
+      if(appConfig.selectedIndex != -1){
+        appConfig.subMode = SubMode::Traslate;
+      }
     }
 
     if(appConfig.mode != Mode::View && appConfig.mode != Mode::Select){
@@ -57,6 +60,10 @@ void mouseButton(int button, int state, int x, int y){
     appConfig.mouseDown = false;
     if(appConfig.mode != Mode::FreePoly){
       saveDrawing();
+    }
+
+    if(appConfig.mode == Mode::Select && appConfig.subMode == SubMode::Traslate){
+      appConfig.subMode = SubMode::None;
     }
     appConfig.drawing = false;
     appConfig.mouseWheel = false;
@@ -96,6 +103,15 @@ void mouseMotion(int x, int y){
       appConfig.preview = makePoligon(appConfig.startPos, appConfig.mousePos, radius, appConfig.mouseWheelValue);
     }
   }
+
+  if(appConfig.mode == Mode::Select && appConfig.subMode == SubMode::Traslate){
+    Point rest = pos - appConfig.startPos;
+    Shape *s = &appConfig.shapes[static_cast<size_t>(appConfig.selectedIndex)];
+    s->transform.position = rest;
+    updatePoints(*s);
+    appConfig.startPos = pos;
+  }
+
   glutPostRedisplay();
   return;
 }
@@ -195,7 +211,7 @@ void drawScene(){
   if(appConfig.startFreePoly){
     int numPoints = appConfig.freePoly.size();
     if(numPoints >= 1){
-      for(size_t i = 0; i < numPoints-1; i++){
+      for(size_t i = 0; i < static_cast<size_t>(numPoints-1); i++){
         line(appConfig.freePoly[i], appConfig.freePoly[i+1]);
       }
       line(appConfig.freePoly[numPoints-1], appConfig.mousePos);

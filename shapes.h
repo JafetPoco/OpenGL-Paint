@@ -20,6 +20,7 @@ struct Shape{
   int radius;
   int numEdges;
   Color color;
+  Transform transform;
 };
 
 Shape makeLine(Point &start, Point &end);
@@ -29,6 +30,7 @@ Shape makePoligon(Point &center, Point&startPoint, int radius, int numEdges);
 Shape makeFreePoly(std::vector<Point> &points);
 
 bool hitShape(Shape &s, Point &p, float epsilon);
+void updatePoints(Shape &s);
 
 #endif
 
