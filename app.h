@@ -26,6 +26,9 @@ struct App{
 
   bool mouseWheel = false;
   int mouseWheelValue = 0;
+
+  std::vector<Point> freePoly;
+  bool startFreePoly = false;
 };
 
 static App appConfig;

@@ -10,7 +10,8 @@ enum class ShapeType{
   Line,
   Circle,
   Rect,
-  Polygon
+  Polygon,
+  FreePoly
 };
 
 struct Shape{
@@ -25,6 +26,7 @@ Shape makeLine(Point &start, Point &end);
 Shape makeCircle(Point &center, int radius);
 Shape makeRectangle(Point &minCorner, Point &maxCorner);
 Shape makePoligon(Point &center, Point&startPoint, int radius, int numEdges);
+Shape makeFreePoly(std::vector<Point> &points);
 
 bool hitShape(Shape &s, Point &p, float epsilon);
 

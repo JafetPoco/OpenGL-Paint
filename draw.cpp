@@ -3,6 +3,7 @@
 #include <algorithm>
 #include "draw.h"
 #include "algorithm.h"
+#include "shapes.h"
 
 void DrawLine(Shape lineShape){
   line(lineShape.localPoints[0], lineShape.localPoints[1]);
@@ -31,6 +32,13 @@ void DrawPoly(Shape polyShape){
   line(polyShape.localPoints[i], polyShape.localPoints[0]);
 }
 
+void DrawFreePoly(Shape freePolyShape){
+  int i;
+  for(i=0; i<freePolyShape.localPoints.size()-1; i++){
+    line(freePolyShape.localPoints[i], freePolyShape.localPoints[i+1]);
+  }
+}
+
 void drawShapeOutline(const Shape &s){
   switch (s.type) {
     case ShapeType::Line:
@@ -44,6 +52,9 @@ void drawShapeOutline(const Shape &s){
       break;
     case ShapeType::Polygon:
       DrawPoly(s);
+    case ShapeType::FreePoly:
+      DrawFreePoly(s);
+      break;
     default:
       break;
   }

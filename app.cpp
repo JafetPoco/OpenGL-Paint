@@ -1,4 +1,5 @@
 #include "app.h"
+#include "algorithm.h"
 #include "shapes.h"
 #include "draw.h"
 #include "utils.h"
@@ -43,6 +44,10 @@ void mouseButton(int button, int state, int x, int y){
       appConfig.hasPrevie = false;
     }
 
+    if(appConfig.mode == Mode::FreePoly){
+      appConfig.freePoly.push_back(pos);
+    }
+
     if(appConfig.mode == Mode::Polygon){
       appConfig.mouseWheel = true;
       appConfig.mouseWheelValue = 3;
@@ -50,7 +55,9 @@ void mouseButton(int button, int state, int x, int y){
 
   } else if (state == GLUT_UP){
     appConfig.mouseDown = false;
-    saveDrawing();
+    if(appConfig.mode != Mode::FreePoly){
+      saveDrawing();
+    }
     appConfig.drawing = false;
     appConfig.mouseWheel = false;
   }
@@ -108,10 +115,26 @@ void reshape(int w, int h) {
 void setMode(Mode mode){
   appConfig.mode = mode;
   appConfig.drawing = false;
+  if(mode == Mode::FreePoly){
+    appConfig.startFreePoly = true;
+  }
 }
 
 void setSubmode(SubMode submode){
   appConfig.subMode = submode;
+}
+
+void closeFreeShape(){
+  Shape s;
+  s.type = ShapeType::FreePoly;
+  s.localPoints = appConfig.freePoly;
+  s.localPoints.push_back(appConfig.freePoly[0]);
+  s.color.White();
+
+  appConfig.shapes.push_back(s);
+
+  appConfig.startFreePoly = false;
+  appConfig.freePoly.clear();
 }
 
 void keyboardDown(unsigned char key, int, int){
@@ -131,6 +154,13 @@ void keyboardDown(unsigned char key, int, int){
       setMode(Mode::Polygon);
       break;
     case '5':
+      setMode(Mode::FreePoly);
+      break;
+    case 32:
+      setMode(Mode::View);
+      closeFreeShape();
+      break;
+    case '6':
       setMode(Mode::Select);
       break;
     case 'r':
@@ -160,6 +190,16 @@ void drawScene(){
     glColor3f(s.color.r, s.color.g, s.color.b);
     drawShapeOutline(s);
     drawFillShape(s);
+  }
+
+  if(appConfig.startFreePoly){
+    int numPoints = appConfig.freePoly.size();
+    if(numPoints >= 1){
+      for(size_t i = 0; i < numPoints-1; i++){
+        line(appConfig.freePoly[i], appConfig.freePoly[i+1]);
+      }
+      line(appConfig.freePoly[numPoints-1], appConfig.mousePos);
+    }
   }
 
   if(appConfig.hasPrevie){

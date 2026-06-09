@@ -15,6 +15,7 @@ enum class Mode{
   Circle,
   Rect,
   Polygon,
+  FreePoly,
   Select
 };
 

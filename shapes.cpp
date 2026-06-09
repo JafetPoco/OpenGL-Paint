@@ -73,6 +73,15 @@ bool pointInPolygon(const std::vector<Point>& poly, const Point& p) {
   return inside;
 }
 
+Shape makeFreePoly(const std::vector<Point> &points){
+  Shape s;
+  s.type = ShapeType::FreePoly;
+  s.localPoints = points;
+  s.color.White();
+
+  return s;
+}
+
 bool hitShape(Shape &s, Point &p, float epsilon){
   if(s.type == ShapeType::Circle){
     const Point center = s.localPoints[0]; 
